@@ -28,6 +28,7 @@ textarea{resize:vertical;line-height:1.35}
 .home h1{font-size:clamp(36px,5vw,68px)}
 .home p{margin:0;max-width:46ch}
 .pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pl input:last-child:nth-child(odd){grid-column:1/-1}
 .art{perspective:900px;background:var(--night);display:grid;place-items:center;overflow:hidden}
 .art div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:125%;transform:rotateY(-24deg) rotateX(8deg)}
 .art b{aspect-ratio:1.5;display:grid;place-items:center;background:linear-gradient(#1c33e4,#1020ab);color:var(--gold);font:400 clamp(26px,4.4vw,72px) Anton,Impact,sans-serif;text-shadow:3px 3px 0 #04072e}
@@ -65,7 +66,7 @@ textarea{resize:vertical;line-height:1.35}
 .js{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .j{background:var(--deep);border-radius:6px;padding:8px;text-align:center;font-weight:700}
 .j.out{opacity:.45}.j.win{background:var(--ok)}
-.j .row{flex-wrap:nowrap;gap:6px;margin-top:6px}.j button{flex:1;padding:6px 4px}
+.j .row{flex-wrap:nowrap;gap:6px;margin-top:6px}.j button{flex:1 1 auto;padding:6px 2px;font-size:clamp(14px,1.1vw,32px)}
 .fm{display:grid;gap:12px;width:min(420px,100%);text-align:left}
 .rank{display:grid;gap:8px;width:min(720px,100%)}
 .rank div{display:flex;justify-content:space-between;gap:16px;background:var(--deep);padding:10px 20px;font:400 clamp(22px,3vw,44px)/1.2 Anton,Impact,sans-serif}
@@ -110,7 +111,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 const save=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch{}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fresh=()=>({v:'home',names:['','','','','',''],secs:20,snd:true,P:[],bd:0,used:{},dd:[],turn:0,cur:null,fin:null});
+const fresh=()=>({v:'home',names:Array(7).fill(''),secs:20,snd:true,P:[],bd:0,used:{},dd:[],turn:0,cur:null,fin:null});
 let paste=false;let Q=load(KQ,clone(DEF)),S=load(KS,fresh()),view=null,eb=0,hist=[],msg='',tid=0,left=0;
 const val=r=>(r+1)*(S.bd+1)*100,B=()=>Q.boards[S.bd];
 const full=(c,r,b=B())=>!!(b.cats[c].q[r][0].trim()&&b.cats[c].q[r][1].trim());
@@ -130,7 +131,7 @@ const undoB=()=>`<button class="q" data-a="undo" ${hist.length?'':'disabled'}>An
 const V={
 home(){const miss=Q.boards.map(b=>b.cats.flatMap((k,c)=>k.q.filter((_,r)=>!full(c,r,b))).length);
  return `<div class="home"><form id="go"><h1>Jeopardy tra amici</h1>
- <p>Scrivi da 2 a 6 giocatori o squadre. Il conduttore non va inserito.</p>
+ <p>Scrivi da 2 a 7 giocatori o squadre. Il conduttore non va inserito.</p>
  <div class="pl">${S.names.map((n,i)=>`<input id="n${i}" data-n="${i}" maxlength="18" value="${esc(n)}" placeholder="Giocatore ${i+1}" aria-label="Nome giocatore ${i+1}">`).join('')}</div>
  <label>Tempo per rispondere<select id="secs">${[10,15,20,30,45].map(s=>`<option value="${s}" ${s===S.secs?'selected':''}>${s} secondi</option>`).join('')}</select></label>
  ${miss[0]+miss[1]?`<p>Domande ancora da scrivere: ${miss[0]} nel primo tabellone, ${miss[1]} nel secondo. Le caselle vuote vengono saltate.</p>`:''}
@@ -160,7 +161,7 @@ edit(){const b=Q.boards[eb];return `<div class="page"><div class="row"><h1>Modif
  ${b.cats.map((k,c)=>({k,c})).sort((x,y)=>(y.k.own|0)-(x.k.own|0)).map(({k,c})=>`<div class="ed ${k.own?'s':''}"><label>Categoria<input id="c${c}" data-e="c,${c}" maxlength="40" value="${esc(k.n)}"></label>${k.q.map((q,r)=>`<div class="ln"><b>${(r+1)*(eb+1)*100}</b><textarea rows="2" id="q${c}-${r}" data-e="q,${c},${r},0" placeholder="Domanda o indizio" aria-label="Domanda">${esc(q[0])}</textarea><input class="an" id="a${c}-${r}" data-e="q,${c},${r},1" value="${esc(q[1])}" placeholder="Risposta" aria-label="Risposta"></div>`).join('')}</div>`).join('')}
  <div class="ed"><label>Categoria della finale<input id="fn" data-e="f,n" value="${esc(b.fin.n)}"></label><label>Domanda<textarea rows="2" id="fq" data-e="f,q">${esc(b.fin.q)}</textarea></label><label>Risposta<input id="fa" data-e="f,a" value="${esc(b.fin.a)}"></label></div></div>`},
 sheet(){return `<div class="sheet"><div class="page"><div class="row np"><h1>Foglio del conduttore</h1><span class="sp"></span>${web?'':'<button data-a="print">Stampa</button>'}<button data-a="exit">Torna al gioco</button></div>${Q.boards.map((b,i)=>`<h2>${i?'Secondo':'Primo'} tabellone</h2><div class="cols">${b.cats.map(k=>`<section><h3>${esc(k.n)}</h3>${k.q.map((q,r)=>`<p>${(r+1)*(i+1)*100}: ${esc(q[0]||'da scrivere')} <b>${esc(q[1])}</b></p>`).join('')}</section>`).join('')}<section><h3>Finale: ${esc(b.fin.n)}</h3><p>${esc(b.fin.q)} <b>${esc(b.fin.a)}</b></p></section></div>`).join('')}</div></div>`}};
-function draw(){if(!tid)left=S.secs;app.innerHTML=V[view||S.v]();save(KS,S);msg='';tick()}
+function draw(){while(S.names.length<7)S.names.push('');if(!tid)left=S.secs;app.innerHTML=V[view||S.v]();save(KS,S);msg='';tick()}
 const tick=()=>{const t=document.getElementById('tm');if(t)t.style.width=Math.max(0,left/S.secs*100)+'%'};
 function time(){stop();left=S.secs;const t0=Date.now();tick();tid=setInterval(()=>{left=S.secs-(Date.now()-t0)/1000;tick();if(left<=0){stop();left=0;tone([330,262,196],.22,'square')}},100)}
 const pts=()=>S.cur.w??val(S.cur.r);
