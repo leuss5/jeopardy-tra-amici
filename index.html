@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeopardy tra amici</title>
+<meta name="claude:search" content="Gioco a quiz in stile Jeopardy per una serata tra amici, su un solo schermo. Il conduttore apre le caselle, assegna i punti e chiude con la finale. Include due tabelloni, un editor delle domande e un foglio per il conduttore. Caselle blu con valori dorati.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--blue:#1226c9;--deep:#0a1580;--night:#04072e;--gold:#ffc94a;--ink:#fff;--ok:#1f9d57;--no:#d3263a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:500 17px/1.5 Archivo,"Segoe UI",Arial,sans-serif}
+h1,h2,.v,.cat,.sc{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:#2b3fe6;cursor:pointer;font-weight:700}
+button:hover{background:#4256ff}button:disabled{opacity:.35;cursor:default}
+button.g{background:var(--gold);color:#1a1200}button.g:hover{background:#ffdb82}
+button.q{background:transparent;box-shadow:inset 0 0 0 1px #6f7dea}button.q:hover{background:#1a2790}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select,textarea{background:#fff;color:#0b0f2e;border:0;border-radius:6px;padding:9px 12px;min-height:44px;width:100%;font-size:17px}
+textarea{resize:vertical;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+
+/* inizio */
+.home{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--blue);overflow:hidden}
+.home form{padding:clamp(20px,5vw,72px);display:grid;gap:16px;align-content:center;max-width:620px}
+.home h1{font-size:clamp(36px,5vw,68px)}
+.home p{margin:0;max-width:46ch}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.art{perspective:900px;background:var(--night);display:grid;place-items:center;overflow:hidden}
+.art div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:125%;transform:rotateY(-24deg) rotateX(8deg)}
+.art b{aspect-ratio:1.5;display:grid;place-items:center;background:linear-gradient(#1c33e4,#1020ab);color:var(--gold);font:400 clamp(26px,4.4vw,72px) Anton,Impact,sans-serif;text-shadow:3px 3px 0 #04072e}
+.art b.x{color:transparent;background:#080e5c;text-shadow:none}
+
+/* tabellone */
+.game,.clue{font-size:clamp(17px,1.35vw,40px)}
+.game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 14px}
+.bar h2{font-size:24px;margin-right:auto}
+.wrap{overflow:auto;padding:0 14px}
+.board{height:100%;min-width:700px;min-height:380px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1.1fr repeat(5,1fr);gap:6px}
+.cat{background:var(--blue);display:grid;place-items:center;text-align:center;padding:6px;font-size:clamp(15px,1.9vw,38px);overflow-wrap:anywhere}
+.v{border-radius:0;background:var(--blue);color:var(--gold);font-size:clamp(26px,4.2vw,84px);padding:0;text-shadow:3px 3px 0 var(--night)}
+.v.u{background:var(--deep);opacity:.45}
+.v.e{font:700 15px/1.2 Archivo,sans-serif;background:var(--deep);color:#cdd4ff;text-shadow:none}
+.ps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:10px 14px 14px}
+.p{background:var(--deep);padding:8px 10px;text-align:center;border-radius:6px}
+.p.on{background:var(--gold);color:#1a1200}
+.p .nm{all:unset;cursor:pointer;display:block;width:100%;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .nm:focus-visible{outline:3px solid #fff}
+.sc{font-size:clamp(24px,2.8vw,50px)}.neg{color:#ff9aa5}.p.on .neg{color:#a50d20}
+.p .adj{display:flex;gap:6px;justify-content:center}
+.adj button{min-height:32px;min-width:44px;padding:0;background:#0003;color:inherit}
+.adj button:hover{background:#0006}
+
+/* domanda */
+.clue{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--blue)}
+.say{overflow:auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:clamp(16px,3vh,40px);padding:16px 6vw}
+.say .t{font-weight:700;font-size:clamp(26px,4.4vw,84px);line-height:1.2;max-width:24ch;text-wrap:balance;margin:0}
+.say .a{font-size:clamp(28px,4.4vw,84px);color:var(--gold)}
+.say .big{font-size:clamp(44px,9vw,170px);color:var(--gold)}
+.tm{height:12px;background:var(--deep)}.tm i{display:block;height:100%;width:100%;background:var(--gold)}
+.jd{background:var(--night);padding:12px 14px;display:grid;gap:12px}
+.js{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.j{background:var(--deep);border-radius:6px;padding:8px;text-align:center;font-weight:700}
+.j.out{opacity:.45}.j.win{background:var(--ok)}
+.j .row{flex-wrap:nowrap;gap:6px;margin-top:6px}.j button{flex:1;padding:6px 4px}
+.fm{display:grid;gap:12px;width:min(420px,100%);text-align:left}
+.rank{display:grid;gap:8px;width:min(720px,100%)}
+.rank div{display:flex;justify-content:space-between;gap:16px;background:var(--deep);padding:10px 20px;font:400 clamp(22px,3vw,44px)/1.2 Anton,Impact,sans-serif}
+.rank .w{background:var(--gold);color:#1a1200}
+
+/* editor e foglio */
+.page{max-width:1240px;margin:auto;padding:16px;display:grid;gap:20px}
+.page h1{font-size:36px}.page p{margin:0}
+.ed{background:var(--deep);padding:16px;border-radius:8px;display:grid;gap:10px}
+.ed.s{background:var(--blue)}
+.ln{display:grid;grid-template-columns:64px minmax(0,2fr) minmax(0,1fr);gap:10px;align-items:start}
+.ln b{color:var(--gold);font-size:20px;padding-top:8px}
+.sheet{background:#fff;color:#111;color-scheme:light;min-height:100%}
+.sheet h2{font-size:26px;margin-top:8px}.sheet h3{margin:0;font-size:18px}
+.sheet section{break-inside:avoid}.sheet button{color:#fff}
+.sheet .cols{columns:2 420px;column-gap:32px}.sheet section{margin-bottom:18px}
+.sheet p{font-size:15px;line-height:1.4;margin:3px 0}
+@media print{.np{display:none!important}}
+@media(max-width:760px){.j .row button{flex:1 1 auto;font-size:14px}.home{grid-template-columns:1fr}.art{height:220px;order:-1}.ps{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.ln{grid-template-columns:48px minmax(0,1fr)}.ln .an{grid-column:2}.game,.clue{height:auto;min-height:100%}}
+</style></head><body><div id="app" style="height:100%"></div>
+<script>
+{
+const DEF={boards:[
+ {cats:[
+  {n:'Storia e geografia',q:[["È il fiume più lungo d'Italia.","Il Po"],["Nel 1492 raggiunse le Americhe, convinto di essere arrivato in Asia.","Cristoforo Colombo"],["Città romana sepolta dal Vesuvio nel 79 dopo Cristo, oggi piena di turisti.","Pompei"],["È la grande città turca divisa tra Europa e Asia.","Istanbul"],["È la capitale dell'Australia, e non è Sydney.","Canberra"]]},
+  {n:'Scienza e cibo',q:[["È il pianeta più grande del sistema solare.","Giove"],["Guanciale, pecorino, uova e pepe: è il condimento di questa pasta romana.","La carbonara"],["Nella tavola periodica il suo simbolo è Fe.","Il ferro"],["È l'organo del corpo umano che produce l'insulina.","Il pancreas"],["Spezia tra le più costose al mondo, si ricava dagli stimmi di un fiore viola.","Lo zafferano"]]},
+  {n:'Sport',q:[["È il numero di giocatori di una squadra di calcio in campo a inizio partita.","Undici"],["Si gioca a Londra ed è l'unico torneo del Grande Slam sull'erba.","Wimbledon"],["Nella finale dei Mondiali 2006 segnò l'ultimo rigore dell'Italia contro la Francia.","Fabio Grosso"],["Ai Giochi di Tokyo, nel 2021, vinse l'oro nei 100 metri.","Marcell Jacobs"],["È la lunghezza di una maratona: basta il numero di chilometri senza decimali.","42 chilometri (42,195 per i precisi)"]]},
+  {n:'Film e serie',q:[["Nel Re Leone è il papà di Simba.","Mufasa"],["È il regista di Titanic e di Avatar.","James Cameron"],["Nella Casa di carta la banda indossa una maschera con il volto di questo pittore.","Salvador Dalí"],["In Breaking Bad è il nome che Walter White usa nel mondo della droga.","Heisenberg"],["È il film coreano che nel 2020 ha vinto l'Oscar per il miglior film.","Parasite"]]},
+  {n:'Musica',q:[["Era il cantante dei Queen.","Freddie Mercury"],["È lo strumento che di solito ha 88 tasti.","Il pianoforte"],["Nel 2021 vinsero Sanremo e poi l'Eurovision con Zitti e buoni.","I Måneskin"],["È il cantante di Albachiara e Vita spericolata.","Vasco Rossi"],["Nel 1958 vinse Sanremo con la canzone che tutti chiamano Volare.","Domenico Modugno"]]},
+  {n:'Sanfo',own:1,q:[["",""],["",""],["",""],["",""],["",""]]}],
+  fin:{n:'Lo spazio',q:"Nel 1969 è stato il primo uomo a camminare sulla Luna.",a:"Neil Armstrong"}},
+ {cats:[
+  {n:'Storia e geografia',q:[["È lo Stato più piccolo del mondo.","Città del Vaticano"],["È il deserto caldo più grande del mondo.","Il Sahara"],["Cadde il 9 novembre 1989.","Il muro di Berlino"],["È il presidente americano ucciso a Dallas nel 1963.","John F. Kennedy"],["È la capitale del Canada, e non è Toronto.","Ottawa"]]},
+  {n:'Scienza e cibo',q:[["È il gas che le piante assorbono dall'aria per la fotosintesi.","L'anidride carbonica"],["Si prepara con mascarpone, savoiardi e caffè.","Il tiramisù"],["È l'osso più lungo del corpo umano.","Il femore"],["È un metallo liquido a temperatura ambiente, con simbolo Hg.","Il mercurio"],["È il numero di cuori di un polpo.","Tre"]]},
+  {n:'Sport',q:[["È il colore della maglia del primo in classifica al Giro d'Italia.","Rosa"],["Pilota tedesco, vinse cinque Mondiali di fila con la Ferrari.","Michael Schumacher"],["È il numero di giocatori in campo di una squadra di pallavolo.","Sei"],["Nel gennaio 2024 vinse gli Australian Open, il suo primo Slam.","Jannik Sinner"],["Nuotatore americano, ha vinto 23 ori olimpici.","Michael Phelps"]]},
+  {n:'Film e serie',q:[["È la scuola di magia di Harry Potter.","Hogwarts"],["In questa serie coreana ci si sfida in giochi per bambini, ma chi perde muore.","Squid Game"],["Interpreta Jack Sparrow in Pirati dei Caraibi.","Johnny Depp"],["È la cittadina dell'Indiana in cui è ambientata Stranger Things.","Hawkins"],["È il regista di Pulp Fiction e Kill Bill.","Quentin Tarantino"]]},
+  {n:'Musica',q:[["Era soprannominato il Re del Pop.","Michael Jackson"],["È la band di Liverpool di Yesterday e Let It Be.","I Beatles"],["È il numero di corde di una chitarra classica.","Sei"],["Rapper di Detroit, ha vinto l'Oscar per Lose Yourself.","Eminem"],["È il cantante di Blinding Lights.","The Weeknd"]]},
+  {n:'Sanfo',own:1,q:[["",""],["",""],["",""],["",""],["",""]]}],
+  fin:{n:'Arte',q:"Dipinse la Notte stellata ed è famoso anche per essersi tagliato un orecchio.",a:"Vincent van Gogh"}}]};
+const KQ='jta-domande',KS='jta-partita',app=document.getElementById('app'),web=location.protocol!=='file:';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const save=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch{}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({v:'home',names:['','','','','',''],secs:20,snd:true,P:[],bd:0,used:{},dd:[],turn:0,cur:null,fin:null});
+let paste=false;let Q=load(KQ,clone(DEF)),S=load(KS,fresh()),view=null,eb=0,hist=[],msg='',tid=0,left=0;
+const val=r=>(r+1)*(S.bd+1)*100,B=()=>Q.boards[S.bd];
+const full=(c,r,b=B())=>!!(b.cats[c].q[r][0].trim()&&b.cats[c].q[r][1].trim());
+const cells=()=>B().cats.flatMap((k,c)=>k.q.map((_,r)=>[c,r])).filter(([c,r])=>full(c,r));
+const done=()=>cells().every(([c,r])=>S.used[c+'-'+r]);
+const push=()=>{hist.push(clone(S));if(hist.length>80)hist.shift()};
+const stop=()=>{clearInterval(tid);tid=0};
+
+let ac;const tone=(fs,d=.14,t='triangle')=>{if(!S.snd)return;try{ac??=new AudioContext();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+i*d;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d*1.6);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d*1.7)})}catch{}};
+
+function startBoard(b){S.bd=b;S.used={};S.cur=null;S.v='board';
+ const c=cells().filter(x=>x[1]>0).sort(()=>Math.random()-.5);S.dd=c.slice(0,b+1).map(x=>x.join('-'))}
+const money=n=>`<span class="${n<0?'neg':''}">${n.toLocaleString('it-IT')}</span>`;
+const players=()=>`<div class="ps">${S.P.map((p,i)=>`<div class="p ${i===S.turn?'on':''}"><button class="nm" data-a="turn" data-i="${i}" title="Dai il turno">${esc(p.n)}</button><div class="sc">${money(p.s)}</div><div class="adj"><button data-a="adj" data-i="${i}" data-d="-100" aria-label="Togli 100 punti a ${esc(p.n)}">−</button><button data-a="adj" data-i="${i}" data-d="100" aria-label="Aggiungi 100 punti a ${esc(p.n)}">+</button></div></div>`).join('')}</div>`;
+const undoB=()=>`<button class="q" data-a="undo" ${hist.length?'':'disabled'}>Annulla</button>`;
+
+const V={
+home(){const miss=Q.boards.map(b=>b.cats.flatMap((k,c)=>k.q.filter((_,r)=>!full(c,r,b))).length);
+ return `<div class="home"><form id="go"><h1>Jeopardy tra amici</h1>
+ <p>Scrivi da 2 a 6 giocatori o squadre. Il conduttore non va inserito.</p>
+ <div class="pl">${S.names.map((n,i)=>`<input id="n${i}" data-n="${i}" maxlength="18" value="${esc(n)}" placeholder="Giocatore ${i+1}" aria-label="Nome giocatore ${i+1}">`).join('')}</div>
+ <label>Tempo per rispondere<select id="secs">${[10,15,20,30,45].map(s=>`<option value="${s}" ${s===S.secs?'selected':''}>${s} secondi</option>`).join('')}</select></label>
+ ${miss[0]+miss[1]?`<p>Domande ancora da scrivere: ${miss[0]} nel primo tabellone, ${miss[1]} nel secondo. Le caselle vuote vengono saltate.</p>`:''}
+ <p role="alert">${esc(msg)}</p>
+ <div class="row"><button class="g">Inizia la partita</button>${S.P.length?'<button type="button" data-a="resume">Riprendi quella in corso</button>':''}</div>
+ <div class="row"><button type="button" class="q" data-a="edit">Modifica le domande</button><button type="button" class="q" data-a="sheet">Foglio del conduttore</button></div></form>
+ <div class="art" aria-hidden="true"><div>${[1,2,3,4,5].map(r=>[0,1,2,3].map(c=>`<b class="${(r*3+c*5)%7===0?'x':''}">${r*100}</b>`).join('')).join('')}</div></div></div>`},
+board(){const end=done();return `<div class="game"><div class="bar"><h2>${S.bd?'Secondo':'Primo'} tabellone</h2><span>Sceglie ${esc(S.P[S.turn].n)}</span><span class="sp"></span>${undoB()}
+ <button class="q" data-a="snd">Suoni: ${S.snd?'sì':'no'}</button><button class="q" data-a="home">Menu</button>
+ ${S.bd?'':`<button class="${end?'g':'q'}" data-a="next">Secondo tabellone</button>`}<button class="${end?'g':'q'}" data-a="final">Finale</button></div>
+ <div class="wrap"><div class="board">${B().cats.map(k=>`<div class="cat">${esc(k.n)}</div>`).join('')}${[0,1,2,3,4].map(r=>B().cats.map((k,c)=>S.used[c+'-'+r]?'<div class="v u"></div>':full(c,r)?`<button class="v" data-a="open" data-c="${c}" data-r="${r}" aria-label="${esc(k.n)} da ${val(r)}">${val(r)}</button>`:`<button class="v e" data-a="edit" data-b="${S.bd}">Da scrivere</button>`).join('')).join('')}</div></div>${players()}</div>`},
+clue(){const u=S.cur,k=B().cats[u.c],q=k.q[u.r];
+ const top=`<div class="bar"><h2>${esc(k.n)}, ${u.w??val(u.r)}</h2>${undoB()}</div>`;
+ if(u.ph==='dd')return `<div class="clue">${top}<div class="say"><h1 class="big">Daily Double</h1><form class="fm" id="bet" novalidate><label>Chi risponde<select id="who">${S.P.map((p,i)=>`<option value="${i}" ${i===(u.tw??S.turn)?'selected':''}>${esc(p.n)} (${p.s})</option>`).join('')}</select></label><label>Puntata<input id="wag" type="number" min="5" step="5" value="${esc(u.tv??val(u.r))}"></label><p role="alert" style="margin:0">${esc(msg)}</p><button class="g">Mostra la domanda</button></form></div><div></div></div>`;
+ const list=S.P.map((p,i)=>i).filter(i=>u.by==null||u.by===i);
+ return `<div class="clue"><div>${top}<div class="tm"><i id="tm"></i></div></div><div class="say"><p class="t">${esc(q[0])}</p>${u.show?`<h2 class="a">${esc(q[1])}</h2>`:''}</div>
+ <div class="jd"><div class="js">${list.map(i=>{const no=u.no.includes(i),w=u.ok===i;return `<div class="j ${no?'out':''} ${w?'win':''}">${esc(S.P[i].n)} ${money(S.P[i].s)}<div class="row"><button class="ok" data-a="right" data-i="${i}" ${no||u.ok!=null?'disabled':''}>Giusto</button><button class="no" data-a="wrong" data-i="${i}" ${no||u.ok!=null?'disabled':''}>Sbagliato</button></div></div>`}).join('')}</div>
+ <div class="row"><button class="q" data-a="time" ${u.show?'disabled':''}>Avvia il tempo</button><span class="sp"></span><button data-a="show" ${u.show?'disabled':''}>Mostra la risposta</button><button class="g" data-a="close">Torna al tabellone</button></div></div></div>`},
+final(){const f=S.fin,q=B().fin,el=S.P.map((p,i)=>i).filter(i=>f.base[i]>0);
+ if(f.st===3){const r=[...S.P].sort((a,b)=>b.s-a.s),w=r.filter(p=>p.s===r[0].s);return `<div class="clue"><div class="bar"><h2>Classifica finale</h2>${undoB()}</div><div class="say"><h1 class="a">${w.length>1?'Pareggio: '+w.map(p=>esc(p.n)).join(' e '):'Vince '+esc(r[0].n)}</h1><div class="rank">${r.map(p=>`<div class="${p.s===r[0].s?'w':''}"><span>${esc(p.n)}</span><span>${p.s.toLocaleString('it-IT')}</span></div>`).join('')}</div><button class="g" data-a="new">Nuova partita</button></div><div></div></div>`}
+ const body=[`<p>Categoria della finale</p><h1 class="big">${esc(q.n)}</h1><p style="max-width:52ch">${el.length?`Partecipa chi ha più di zero punti: ${el.map(i=>esc(S.P[i].n)).join(', ')}. Ognuno scrive di nascosto su un foglio quanto punta, al massimo i punti che ha.`:'Nessuno ha più di zero punti, quindi la finale non si gioca.'}</p>`,`<p class="t">${esc(q.q)}</p><p>Scrivete la risposta sul foglio, senza farla vedere.</p>`,`<p class="t">${esc(q.q)}</p><h2 class="a">${esc(q.a)}</h2>`][f.st];
+ const foot=[`<button class="g" data-a="fst" data-s="${el.length?1:3}">${el.length?'Mostra la domanda':'Vai alla classifica'}</button>`,`<button class="q" data-a="time">Avvia il tempo</button><button class="g" data-a="fst" data-s="2">Mostra la risposta</button>`,`<button class="g" data-a="fst" data-s="3" ${el.every(i=>f.res[i]!=null)?'':'disabled'}>Vai alla classifica</button>`][f.st];
+ return `<div class="clue"><div><div class="bar"><h2>Finale</h2>${undoB()}</div><div class="tm"><i id="tm"></i></div></div><div class="say">${body}</div><div class="jd">${f.st===2?`<p role="alert" style="margin:0">${esc(msg)||'Scoprite i fogli: inserisci la puntata, poi premi Giusto o Sbagliato.'}</p><div class="js">${el.map(i=>`<div class="j ${f.res[i]===true?'win':f.res[i]===false?'out':''}">${esc(S.P[i].n)} ${money(S.P[i].s)}<input id="w${i}" data-w="${i}" type="number" min="0" max="${f.base[i]}" value="${esc(f.w[i]??'')}" placeholder="Puntata, max ${f.base[i]}" aria-label="Puntata di ${esc(S.P[i].n)}" ${f.res[i]!=null?'disabled':''}><div class="row"><button class="ok" data-a="fr" data-i="${i}" ${f.res[i]!=null?'disabled':''}>Giusto</button><button class="no" data-a="fw" data-i="${i}" ${f.res[i]!=null?'disabled':''}>Sbagliato</button></div></div>`).join('')}</div>`:''}<div class="row"><button class="q" data-a="back">Torna al tabellone</button><span class="sp"></span>${foot}</div></div></div>`},
+edit(){const b=Q.boards[eb];return `<div class="page"><div class="row"><h1>Modifica le domande</h1><span class="sp"></span><button class="g" data-a="exit">Fatto</button></div>
+ <p>${web?'Ogni modifica si salva da sola, ma solo in questo browser: chi apre il link altrove vede le domande iniziali. Per passare le tue, premi "Copia le domande", manda il testo e fallo inserire con "Incolla le domande".':'Ogni modifica si salva da sola su questo computer. Per una copia di sicurezza, o per passare le domande a un altro PC, usa "Salva su file".'}</p>
+ <div class="row">${[0,1].map(i=>`<button class="${i===eb?'g':'q'}" data-a="eb" data-b="${i}">${i?'Secondo':'Primo'} tabellone</button>`).join('')}<span class="sp"></span>${web?'<button class="q" data-a="copy">Copia le domande</button><button class="q" data-a="paste">Incolla le domande</button>':'<button class="q" data-a="exp">Salva su file</button><button class="q" data-a="imp">Carica da file</button>'}<button class="q" data-a="reset">Ripristina le domande iniziali</button><input type="file" id="file" accept=".json" hidden></div><p role="alert">${esc(msg)}</p>${paste?`<div class="ed"><label>Testo delle domande<textarea id="ptxt" rows="4">${esc(paste===true?'':paste)}</textarea></label><div class="row"><button class="g" data-a="pload">Carica</button><button class="q" data-a="paste">Chiudi</button></div></div>`:''}
+ ${b.cats.map((k,c)=>({k,c})).sort((x,y)=>(y.k.own|0)-(x.k.own|0)).map(({k,c})=>`<div class="ed ${k.own?'s':''}"><label>Categoria<input id="c${c}" data-e="c,${c}" maxlength="40" value="${esc(k.n)}"></label>${k.q.map((q,r)=>`<div class="ln"><b>${(r+1)*(eb+1)*100}</b><textarea rows="2" id="q${c}-${r}" data-e="q,${c},${r},0" placeholder="Domanda o indizio" aria-label="Domanda">${esc(q[0])}</textarea><input class="an" id="a${c}-${r}" data-e="q,${c},${r},1" value="${esc(q[1])}" placeholder="Risposta" aria-label="Risposta"></div>`).join('')}</div>`).join('')}
+ <div class="ed"><label>Categoria della finale<input id="fn" data-e="f,n" value="${esc(b.fin.n)}"></label><label>Domanda<textarea rows="2" id="fq" data-e="f,q">${esc(b.fin.q)}</textarea></label><label>Risposta<input id="fa" data-e="f,a" value="${esc(b.fin.a)}"></label></div></div>`},
+sheet(){return `<div class="sheet"><div class="page"><div class="row np"><h1>Foglio del conduttore</h1><span class="sp"></span>${web?'':'<button data-a="print">Stampa</button>'}<button data-a="exit">Torna al gioco</button></div>${Q.boards.map((b,i)=>`<h2>${i?'Secondo':'Primo'} tabellone</h2><div class="cols">${b.cats.map(k=>`<section><h3>${esc(k.n)}</h3>${k.q.map((q,r)=>`<p>${(r+1)*(i+1)*100}: ${esc(q[0]||'da scrivere')} <b>${esc(q[1])}</b></p>`).join('')}</section>`).join('')}<section><h3>Finale: ${esc(b.fin.n)}</h3><p>${esc(b.fin.q)} <b>${esc(b.fin.a)}</b></p></section></div>`).join('')}</div></div>`}};
+function draw(){if(!tid)left=S.secs;app.innerHTML=V[view||S.v]();save(KS,S);msg='';tick()}
+const tick=()=>{const t=document.getElementById('tm');if(t)t.style.width=Math.max(0,left/S.secs*100)+'%'};
+function time(){stop();left=S.secs;const t0=Date.now();tick();tid=setInterval(()=>{left=S.secs-(Date.now()-t0)/1000;tick();if(left<=0){stop();left=0;tone([330,262,196],.22,'square')}},100)}
+const pts=()=>S.cur.w??val(S.cur.r);
+let sure='';
+const A={
+ resume(){view=null;if(S.v==='home')S.v=S.fin?'final':S.cur?'clue':'board'},
+ home(){stop();S.v='home'},edit(d){if(d.b)eb=+d.b;view='edit'},sheet(){view='sheet'},exit(){view=null},print(){print()},
+ eb(d){eb=+d.b},snd(){S.snd=!S.snd;tone([660])},
+ undo(){if(hist.length){stop();const s=S.snd;S=hist.pop();S.snd=s}},
+ turn(d){push();S.turn=+d.i},adj(d){push();S.P[d.i].s+=+d.d},
+ next(){push();startBoard(1);const m=Math.min(...S.P.map(p=>p.s));S.turn=S.P.findIndex(p=>p.s===m)},
+ final(){push();S.v='final';S.fin={st:0,base:S.P.map(p=>p.s),w:{},res:{}}},
+ back(){push();S.P.forEach((p,i)=>p.s=S.fin.base[i]);S.fin=null;S.v='board';stop()},
+ open(d){push();const id=d.c+'-'+d.r,dd=S.dd.includes(id);S.cur={c:+d.c,r:+d.r,ph:dd?'dd':'q',no:[],ok:null,by:null,show:false};S.v='clue';dd?tone([523,659,784,1047],.12):tone([440])},
+ time(){time()},show(){push();stop();S.cur.show=true},
+ right(d){push();stop();const i=+d.i;S.P[i].s+=pts();S.cur.ok=i;S.cur.show=true;S.turn=i;tone([523,659,784])},
+ wrong(d){push();stop();const i=+d.i,u=S.cur;S.P[i].s-=pts();u.no.push(i);if(u.by!=null||u.no.length===S.P.length)u.show=true;tone([196,147],.2,'sawtooth')},
+ close(){push();stop();S.used[S.cur.c+'-'+S.cur.r]=1;S.cur=null;S.v='board'},
+ fst(d){push();stop();S.fin.st=+d.s;if(+d.s===3)tone([523,659,784,1047,784,1047],.16)},
+ fr(d){judge(+d.i,1)},fw(d){judge(+d.i,-1)},
+ new(){const s=fresh();s.names=S.names;s.secs=S.secs;s.snd=S.snd;S=s;hist=[]},
+ exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Q,null,1)],{type:'application/json'}));a.download='domande-jeopardy.json';a.click();msg='File salvato nei Download.'},
+ copy(){navigator.clipboard.writeText(JSON.stringify(Q)).then(()=>{msg='Domande copiate.';draw()},()=>{paste=JSON.stringify(Q);msg='Copia non riuscita: seleziona il testo qui sotto e copialo a mano.';draw()});return 1},
+ paste(){paste=!paste},
+ pload(){const t=document.getElementById('ptxt').value;if(take(t))paste=false;else paste=t||true},
+ imp(){document.getElementById('file').click();return 1},
+ reset(){if(sure!=='reset'){sure='reset';msg='Perderai tutte le tue modifiche, Sanfo compresa. Premi di nuovo per confermare.';return}sure='';Q=clone(DEF);save(KQ,Q);msg='Domande iniziali ripristinate.'}};
+function take(t){try{const j=JSON.parse(t),st=x=>typeof x==='string';if(j.boards.length!==2||!j.boards.every(b=>st(b.fin.n)&&st(b.fin.q)&&st(b.fin.a)&&b.cats.length===6&&b.cats.every(k=>st(k.n)&&k.q.length===5&&k.q.every(q=>st(q[0])&&st(q[1])))))throw 0;Q=j;save(KQ,Q);msg='Domande caricate.';return true}catch{msg='Queste non sono domande valide.';return false}}
+function judge(i,k){const x=S.fin.w[i],w=+x;if(x==null||x===''||!Number.isInteger(w)||w<0||w>S.fin.base[i]){msg=`La puntata di ${S.P[i].n} deve essere un numero intero tra 0 e ${S.fin.base[i]}.`;return}push();S.P[i].s+=k*w;S.fin.res[i]=k>0;k>0?tone([523,659,784]):tone([196,147],.2,'sawtooth')}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v0=view||S.v;if(a!=='reset')sure='';if(A[a](b.dataset))return;const y=scrollY;draw();if((view||S.v)!==v0)scrollTo(0,0);else scrollTo(0,y)});
+app.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.n){S.names[d.n]=t.value;save(KS,S)}else if(d.w){S.fin.w[d.w]=t.value;save(KS,S)}else if(t.id==='secs'){S.secs=+t.value;save(KS,S)}else if(d.e){const [k,a,r,j]=d.e.split(','),b=Q.boards[eb];if(k==='c')b.cats[a].n=t.value;else if(k==='q')b.cats[a].q[r][j]=t.value;else b.fin[a]=t.value;save(KQ,Q)}});
+app.addEventListener('change',async e=>{if(e.target.id!=='file'||!e.target.files[0])return;take(await e.target.files[0].text());draw()});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='go'){const n=S.names.map(x=>x.trim()).filter(Boolean);if(n.length<2)msg='Scrivi almeno due nomi.';else{hist=[];S.P=n.map(x=>({n:x,s:0}));S.turn=Math.floor(Math.random()*n.length);S.fin=null;startBoard(0)}}
+ else{const i=+document.getElementById('who').value,w=+document.getElementById('wag').value,m=Math.max(S.P[i].s,val(4));S.cur.tw=i;S.cur.tv=document.getElementById('wag').value;if(!Number.isInteger(w)||w<5||w>m)msg=`${S.P[i].n} può puntare da 5 a ${m}.`;else{push();Object.assign(S.cur,{ph:'q',by:i,w});S.turn=i}}draw()});
+addEventListener('keydown',e=>{if(view||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)&&e.key===' '||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const press=a=>{const b=app.querySelector(`[data-a="${a}"]`);if(b&&!b.disabled){e.preventDefault();b.click()}};
+ if(e.key===' ')press('time');else if(e.key.toLowerCase()==='r')press('show');else if(e.key==='Escape'&&S.v==='clue')press('close');else if(e.ctrlKey&&e.key==='z')press('undo')});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,Q,view,eb}));
+const boot=d=>{if(d?.S&&d?.Q){S=d.S;Q=d.Q;view=d.view??null;eb=d.eb|0}draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
